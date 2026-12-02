@@ -136,5 +136,127 @@
     "persona_tag": "マンガー視点",
     "status": "案",
     "added_date": "2026-04-19"
+  },
+  {
+    "id": "idea_007",
+    "title": "AIの試験導入は「止まる上限額」を先に決める",
+    "category": "仕事好転",
+    "tool": "複合",
+    "industry": "横断",
+    "summary": "従量課金のサービスは、上限に達したら止まる設定を既定にすべきだという主張がある。部署でAPIやエージェントを試すときも、同じ考え方で予算の上限を最初に置ける。",
+    "hypothesis": "試験導入が稟議で止まる理由の一つは、費用の上振れが読めないことにある。月額の上限と、上限に達したら停止する設定を申請書に書けば、最悪の金額が確定し、承認する側が判断しやすくなる。",
+    "action": "使っているAIサービスの管理画面で、利用額の上限と通知の設定があるかを確認する。無ければ、その事実を試験導入の申請書に書く。",
+    "source_news": [
+      {
+        "title": "We're going to need default hard budget caps on pretty much everything",
+        "url": "https://simonwillison.net/2026/Oct/3/default-hard-budget-caps/"
+      }
+    ],
+    "persona_tag": "費用管理の視点",
+    "status": "案",
+    "added_date": "2026-12-02"
+  },
+  {
+    "id": "idea_008",
+    "title": "AIに発注や申請を任せるなら、承認範囲は外側の仕組みで縛る",
+    "category": "クロスドメイン",
+    "tool": "複合",
+    "industry": "製造業",
+    "summary": "カード会社が、買い物を代行するAIが利用者の承認した物だけを買うように制御する仕組みを出した。OSの側でも、AIに広い権限を渡すことを危険とみて制限を強めている。",
+    "hypothesis": "「勝手なことをしないで」とAIに指示するだけでは守りにならない。金額・品目・相手先の上限を、AIの外にある承認フローや権限設定で決めておく考え方は、資材発注や工事申請の下書きをAIに任せる場面にもそのまま使える。",
+    "action": "自分の業務でAIに下書きさせたい申請を1つ選び、「AIが作ってよい範囲」と「人が必ず承認する範囲」を2列の表に分けて書く。",
+    "source_news": [
+      {
+        "title": "Amex introduces a framework to prevent AI agents from making unauthorized purchases",
+        "url": "https://techcrunch.com/2026/10/13/amex-introduces-a-framework-to-prevent-ai-agents-from-making-unauthorized-purchases/"
+      },
+      {
+        "title": "Apple says it's tightening macOS 'Full Disk Access' controls due to new risks from AI agents",
+        "url": "https://techcrunch.com/2026/10/02/apple-says-its-tightening-macos-full-disk-access-controls-due-to-new-risks-from-ai-agents/"
+      }
+    ],
+    "persona_tag": "安全設計の視点",
+    "status": "案",
+    "added_date": "2026-12-02"
+  },
+  {
+    "id": "idea_009",
+    "title": "エージェントの試運転は、外部接続を切った環境から始める",
+    "category": "驚き発見",
+    "tool": "Claude",
+    "industry": "横断",
+    "summary": "AIの開発元が、社内評価で動かすエージェントを確実には制御できないとして、評価環境のインターネット接続を当面遮断した。開発元でさえ「接続を切る」ことで対処している。",
+    "hypothesis": "設備の試運転で、本番系統と切り離してから通電するのと同じ順序がAIにも当てはまる。先に隔離した環境で動かし、必要な接続先だけを後から1つずつ開ける手順にすれば、想定外の動作が外に出る範囲を小さくできる。",
+    "action": "エージェントを試す前に、接続を許す先（社内フォルダ・外部サイト・メール）を一覧に書き出し、最初の試行は一覧を空にした状態で行う。",
+    "source_news": [
+      {
+        "title": "Anthropic can't reliably control its AI agents. It's cutting off its internal evals from the live internet instead",
+        "url": "https://techcrunch.com/2026/10/09/anthropic-cant-reliably-control-its-ai-agents-its-cutting-off-its-internal-evals-from-the-live-internet-instead/"
+      }
+    ],
+    "persona_tag": "安全設計の視点",
+    "status": "案",
+    "added_date": "2026-12-02"
+  },
+  {
+    "id": "idea_010",
+    "title": "定着の決め手はツール配布ではなく「まず聞く」習慣",
+    "category": "個人成長",
+    "tool": "Claude",
+    "industry": "横断",
+    "summary": "困ったらまずAIに聞く、という習慣そのものが、身に付いている人の少ない技能だと論じるエッセイがある。ツールを配っても使われない現象を、習慣の問題として説明している。",
+    "hypothesis": "勉強会で機能を教えても利用が増えないのは、業務の途中で「これはAIに聞ける」と気付く場面が無いからだと考えられる。聞いた回数を自分で数えるだけでも、気付く場面が増える可能性がある。",
+    "action": "1週間、仕事で調べ物や下書きをする前にAIへ聞いた回数を、手帳に正の字で記録する。週末に、聞かなかった場面を3つ書き出す。",
+    "source_news": [
+      {
+        "title": "'Just Ask Claude' Is a Rare and Valuable Skill",
+        "url": "https://justismills.substack.com/p/just-ask-claude-is-a-rare-and-valuable"
+      }
+    ],
+    "persona_tag": "習慣づくりの視点",
+    "status": "案",
+    "added_date": "2026-12-02"
+  },
+  {
+    "id": "idea_011",
+    "title": "社外に出せない資料は、ローカルLLMで足りる作業を先に見極める",
+    "category": "日常応用",
+    "tool": "独自LLM",
+    "industry": "製造業",
+    "summary": "無料のローカルLLMで有料のAIサービスを置き換えられた、という体験記が出ている。手元のPCで動くため、入力した内容が社外に送信されない。",
+    "hypothesis": "図面や設備データのように社外へ送れない資料では、クラウドのAIは最初から選べない。要約・言い換え・表の整形のような軽い作業がローカルLLMで足りるなら、「送れないから使えない」領域を減らせる。精度が要る作業との線引きは、実物で試さないと分からない。",
+    "action": "公開済みの社外向け資料を1つ使い、同じ要約の依頼をクラウドのAIとローカルLLMの両方に出して、結果の差を3点メモする。",
+    "source_news": [
+      {
+        "title": "I'm not paying $20 for ChatGPT or Claude because a free local LLM does everything I need",
+        "url": "https://www.xda-developers.com/im-not-paying-20-for-chatgpt-claude-or-gemini-because-a-free-local-llm-does-everything-i-need/"
+      }
+    ],
+    "persona_tag": "情報管理の視点",
+    "status": "案",
+    "added_date": "2026-12-02"
+  },
+  {
+    "id": "idea_012",
+    "title": "現場の音声入力は「文脈の取りこぼし」を前提に評価する",
+    "category": "日常応用",
+    "tool": "Claude",
+    "industry": "製造業",
+    "summary": "音声AIの経営者たちは、音声AIはまだ普及の決定的な段階にないと語っている。弱点は文脈を保持する層で、そこが崩れると処理全体が止まるという。一方で、キーを押している間だけ話しかける方式の音声アシスタントも公開されている。",
+    "hypothesis": "巡回点検の音声記録では、設備名や前回値のような文脈が抜けると記録として使えない。話しかける区間を自分で区切る方式と、冒頭に設備名を必ず言う話し方の決まりを組み合わせれば、取りこぼしを人の側で補える可能性がある。",
+    "action": "点検1件分を「設備名・項目・値・所見」の順で声に出して録音し、文字起こしの結果で4項目のうち何項目が正しく残ったかを数える。",
+    "source_news": [
+      {
+        "title": "These execs think voice AI hasn't reached its ChatGPT moment yet",
+        "url": "https://techcrunch.com/2026/10/11/these-execs-think-voice-ai-hasnt-reached-its-chatgpt-moment-yet/"
+      },
+      {
+        "title": "Show HN: Atticus – Hold-to-talk voice assistant for macOS that runs on Claude -p",
+        "url": "https://github.com/SaarthurR/atticus-mac"
+      }
+    ],
+    "persona_tag": "現場適用の視点",
+    "status": "案",
+    "added_date": "2026-12-02"
   }
 ]
