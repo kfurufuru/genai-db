@@ -7,8 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta name="description" content="製造業で生成AIを使い始める人のためのデータベース。学習ロードマップ・基礎用語・ツール比較・活用事例・技術概念・M365 Copilot・セキュリティ・推進のコツを1ページにまとめています。">
+<meta name="theme-color" content="#080b14">
+<meta property="og:type" content="website">
+<meta property="og:title" content="生成AI データベース">
+<meta property="og:description" content="製造業・AI活用推進 — ロードマップ / 用語 / ツール比較 / 活用事例 / 技術概念">
+<meta property="og:url" content="https://kfurufuru.github.io/genai-db/">
+<meta property="og:locale" content="ja_JP">
+<!-- CDN は版を固定し SRI を付ける。版を上げるときは integrity も計算し直す（openssl dgst -sha384 -binary | openssl base64 -A） -->
+<script defer src="https://unpkg.com/lucide@1.86.0/dist/umd/lucide.min.js" integrity="sha384-slUpiX/wD0xiwBx3fzdk41qoxkTy/z0WQjvASv8Sg2DgYXXS3U35sKv1mRND3zfp" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js" integrity="sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0" crossorigin="anonymous"></script>
 <style>
 :root {
   /* Premium Dark palette — Deep Cyber */
@@ -150,6 +158,9 @@ body {
   min-width: 130px;
   text-align: center;
   transition: border-color var(--transition), transform var(--transition);
+  font-family: var(--font-base);
+  line-height: var(--lh-body);
+  cursor: pointer;
 }
 .stats-item:hover {
   transform: var(--hover-lift);
@@ -170,8 +181,9 @@ body {
   font-weight: 600;
 }
 @media (max-width: 768px) {
-  .stats-bar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
-  .stats-item { min-width: unset; }
+  .stats-bar { gap: var(--sp-2); padding: 0; margin-top: var(--sp-4); }
+  .stats-item { min-width: unset; padding: var(--sp-2) var(--sp-3); font-size: 0.78rem; }
+  .stats-item strong { display: inline; margin: 0 2px; }
 }
 
 /* ===== TABS ===== */
@@ -220,6 +232,15 @@ body {
 
 .tab-panel { display: none; padding: var(--sp-8) var(--sp-6); }
 .tab-panel.active { display: block; }
+
+/* キーボード操作時だけフォーカス枠を出す */
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.tab-panel:focus { outline: none; }
+.result-count { font-size: var(--fs-sm); color: var(--color-muted); margin-bottom: var(--sp-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
 
 /* ===== COMMON COMPONENTS ===== */
 .search-bar {
@@ -1208,15 +1229,23 @@ footer span { color: var(--color-accent); }
   .site-header h1 { font-size: 1.6rem; }
   .tab-panel { padding: var(--sp-4); }
   .grid-2, .grid-3 { grid-template-columns: 1fr; gap: var(--sp-4); }
-  .case-filters { flex-direction: column; }
+  .case-filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .filter-group select { width: 100%; }
   .roadmap-header { flex-wrap: wrap; }
   .duration-badge { margin-left: 0; }
   .m365-before-after { grid-template-columns: 1fr; }
   .m365-subnav { gap: var(--sp-1); }
+  /* 横スクロールできることを右端のフェードで示す。最後のタブがフェードに隠れないよう右に余白を取る */
+  .tab-nav {
+    padding-right: 40px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
 }
 @media (max-width: 480px) {
-  .site-header { padding: var(--sp-8) var(--sp-4) var(--sp-6); }
-  .tab-nav { padding: var(--sp-2) var(--sp-3); }
+  /* 上の余白は「← ポータル」リンクと見出しが重ならない高さ */
+  .site-header { padding: 56px var(--sp-4) var(--sp-4); }
+  .tab-nav { padding: var(--sp-2) 40px var(--sp-2) var(--sp-3); }
   .tab-btn { padding: 6px var(--sp-3); font-size: 0.78rem; }
   .tool-meta { flex-direction: column; }
   .m365-sub-btn { font-size: 0.78rem; padding: var(--sp-1) var(--sp-2); }
@@ -1227,7 +1256,8 @@ footer span { color: var(--color-accent); }
 
 /* ===== PORTAL BACK LINK ===== */
 .portal-back-link {
-  position: fixed;
+  /* fixed にすると、スクロール後に貼り付くタブ列の先頭タブを覆う。ページ先頭に置いて一緒に流す */
+  position: absolute;
   top: 14px;
   left: 14px;
   z-index: 9999;
@@ -1258,19 +1288,20 @@ footer span { color: var(--color-accent); }
 <header class="site-header">
   <h1>生成AI データベース</h1>
   <p class="subtitle">製造業・AI活用推進 — ロードマップ / 用語 / ツール比較 / 活用事例 / 技術概念</p>
-  <p class="updated">最終更新: 2026-04-08</p>
+  <!-- 日付と件数は init() の renderHeaderStats() が data から上書きする（ここは JS 無効時の表示） -->
+  <p class="updated">ツール情報の確認日: <span id="updated-date">2026-09-27</span></p>
 
   <div class="stats-bar">
-    <div class="stats-item">📚 <strong>基礎用語</strong> 17語</div>
-    <div class="stats-item">🛠 <strong>ツール</strong> 12サービス</div>
-    <div class="stats-item">📋 <strong>事例</strong> 45件</div>
-    <div class="stats-item">⚙ <strong>技術概念</strong> 14件</div>
-    <div class="stats-item">💡 <strong>アイデア候補</strong> 6件</div>
+    <button type="button" class="stats-item" onclick="switchTab(1)">📚 <strong>基礎用語</strong> <span id="stat-terms">17</span>語</button>
+    <button type="button" class="stats-item" onclick="switchTab(2)">🛠 <strong>ツール</strong> <span id="stat-tools">14</span>サービス</button>
+    <button type="button" class="stats-item" onclick="switchTab(3)">📋 <strong>事例</strong> <span id="stat-cases">45</span>件</button>
+    <button type="button" class="stats-item" onclick="switchTab(4)">⚙ <strong>技術概念</strong> <span id="stat-concepts">14</span>件</button>
+    <button type="button" class="stats-item" onclick="switchTab(8)">💡 <strong>アイデア候補</strong> <span id="stat-ideas">6</span>件</button>
   </div>
 </header>
 
-<!-- TAB NAV -->
-<nav class="tab-nav">
+<!-- TAB NAV（role・aria・URL の #名前 は initTabs() が付ける。並び順は TAB_SLUGS と揃える） -->
+<nav class="tab-nav" role="tablist" aria-label="セクション">
   <button class="tab-btn active" onclick="switchTab(0)" id="tab-btn-0">
     <i data-lucide="map"></i> ロードマップ
   </button>
@@ -1314,7 +1345,7 @@ footer span { color: var(--color-accent); }
       <div style="font-weight:700;margin-bottom:var(--sp-1)">電気・計装</div>
       <div style="font-size:var(--fs-sm);color:var(--color-muted)">推進のコツ → 実践事例 → プロンプト集</div>
     </div>
-    <div class="card clickable" style="border-top-color:#34d399;text-align:center;padding:var(--sp-4)" onclick="switchTab(3)">
+    <div class="card clickable" style="border-top-color:#34d399;text-align:center;padding:var(--sp-4)" onclick="openCases({department:'保全'})">
       <div style="font-size:1.6rem;margin-bottom:var(--sp-2)">🔧</div>
       <div style="font-weight:700;margin-bottom:var(--sp-1)">機械・保全</div>
       <div style="font-size:var(--fs-sm);color:var(--color-muted)">活用事例（保全フィルタ）→ ツール比較</div>
@@ -1339,7 +1370,7 @@ footer span { color: var(--color-accent); }
 <div class="tab-panel" id="tab-1">
   <div class="search-bar">
     <i data-lucide="search"></i>
-    <input type="text" id="term-search" placeholder="用語を検索..." oninput="renderTerms()">
+    <input type="search" id="term-search" aria-label="用語を検索" placeholder="用語を検索..." oninput="renderTerms()">
   </div>
   <div class="filter-row" id="term-level-filters">
     <button class="filter-btn active" data-level="all" onclick="setFilter('term-level','all',this)">すべて</button>
@@ -1433,25 +1464,20 @@ footer span { color: var(--color-accent); }
 <div class="tab-panel" id="tab-3">
   <div class="search-bar">
     <i data-lucide="search"></i>
-    <input type="text" id="case-search" placeholder="キーワードで検索..." oninput="renderCases()">
+    <input type="search" id="case-search" aria-label="事例をキーワードで検索" placeholder="キーワードで検索..." oninput="renderCases()">
   </div>
+  <!-- 業界・部門・ツールの選択肢は initCaseFilters() が casesData から作る（手書きの一覧はデータとずれる） -->
   <div class="case-filters">
     <div class="filter-group">
-      <label>業界</label>
-      <select id="case-industry" onchange="renderCases()">
-        <option value="all">すべて</option>
-        <option value="製造業">製造業</option>
-        <option value="化学・素材">化学・素材</option>
-        <option value="IT・ソフトウェア">IT・ソフトウェア</option>
-        <option value="医療">医療</option>
-        <option value="金融">金融</option>
-        <option value="建設">建設</option>
-        <option value="教育">教育</option>
-        <option value="小売">小売</option>
-      </select>
+      <label for="case-industry">業界</label>
+      <select id="case-industry" onchange="renderCases()"><option value="all">すべて</option></select>
     </div>
     <div class="filter-group">
-      <label>難易度</label>
+      <label for="case-dept">部門</label>
+      <select id="case-dept" onchange="renderCases()"><option value="all">すべて</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="case-diff">難易度</label>
       <select id="case-diff" onchange="renderCases()">
         <option value="all">すべて</option>
         <option value="低">低</option>
@@ -1460,20 +1486,11 @@ footer span { color: var(--color-accent); }
       </select>
     </div>
     <div class="filter-group">
-      <label>ツール</label>
-      <select id="case-tool" onchange="renderCases()">
-        <option value="all">すべて</option>
-        <option value="Claude">Claude</option>
-        <option value="ChatGPT">ChatGPT</option>
-        <option value="Copilot">Copilot</option>
-        <option value="Gemini">Gemini</option>
-        <option value="NotebookLM">NotebookLM</option>
-        <option value="Genspark">Genspark</option>
-        <option value="独自LLM">独自LLM</option>
-        <option value="複合">複合</option>
-      </select>
+      <label for="case-tool">ツール</label>
+      <select id="case-tool" onchange="renderCases()"><option value="all">すべて</option></select>
     </div>
   </div>
+  <div class="result-count" id="cases-count" role="status" aria-live="polite"></div>
   <div class="grid-2" id="cases-grid"></div>
 </div>
 
@@ -1528,7 +1545,7 @@ footer span { color: var(--color-accent); }
 
   <div class="search-bar">
     <i data-lucide="search"></i>
-    <input type="text" id="concept-search" placeholder="技術概念を検索..." oninput="renderConcepts()">
+    <input type="search" id="concept-search" aria-label="技術概念を検索" placeholder="技術概念を検索..." oninput="renderConcepts()">
   </div>
   <div class="filter-row" id="concept-cat-filters">
     <button class="filter-btn active" data-cat="all" onclick="setFilter('concept-cat','all',this)">すべて</button>
@@ -1938,7 +1955,7 @@ After 時間   : _____ 分
     <p style="color:var(--color-muted);font-size:var(--fs-sm)">AI Newsダッシュボードから創発した革新アイデア。⭐書き出し済みのアイデアを掲載。</p>
   </div>
   <div style="margin-bottom:var(--sp-4)">
-    <select id="idea-cat-filter" onchange="renderIdeas()" style="background:var(--color-bg2);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)">
+    <select id="idea-cat-filter" aria-label="アイデアのカテゴリ" onchange="renderIdeas()" style="background:var(--color-bg2);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)">
       <option value="">すべてのカテゴリ</option>
       <option value="驚き発見">🎯 驚き発見</option>
       <option value="日常応用">🏠 日常応用</option>
@@ -1984,7 +2001,22 @@ function init() {
   renderSecurity();
   renderSecurityFAQ();
   renderIdeas();
+  renderHeaderStats();
+  initTabs();
+  initKeyboardAccess();
   if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+// ヘッダーの件数と日付は data から出す（手書きの数字は data の更新に追従しない）
+function renderHeaderStats() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('stat-terms', termsData.length);
+  set('stat-tools', toolsData.length);
+  set('stat-cases', casesData.length);
+  set('stat-concepts', conceptsData.length);
+  set('stat-ideas', ideasData.length);
+  const dates = toolsData.map(t => t.checked_at).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || '')).sort();
+  if (dates.length) set('updated-date', dates[dates.length - 1]);
 }
 
 // ===== CROSS-LINK & MAP FUNCTIONS =====
@@ -2013,13 +2045,21 @@ function getRelatedCases(term, termEn) {
   }).slice(0, 3);
 }
 
-function jumpToCaseTab(caseId) {
-  switchTab(3);
+// 事例タブを、指定した絞り込みで開く（指定しない項目は「すべて」に戻す）
+function openCases(filters) {
+  const f = filters || {};
+  initCaseFilters();
   document.getElementById('case-search').value = '';
-  document.getElementById('case-industry').value = 'all';
-  document.getElementById('case-diff').value = 'all';
-  document.getElementById('case-tool').value = 'all';
+  document.getElementById('case-industry').value = f.industry || 'all';
+  document.getElementById('case-dept').value = f.department || 'all';
+  document.getElementById('case-diff').value = f.difficulty || 'all';
+  document.getElementById('case-tool').value = f.tool || 'all';
   renderCases();
+  switchTab(3);
+}
+
+function jumpToCaseTab(caseId) {
+  openCases();
   requestAnimationFrame(() => {
     const cards = document.querySelectorAll('#cases-grid .card[data-cid]');
     let target = null;
@@ -2079,9 +2119,90 @@ function setFilter(key, val, btn) {
   if (key === 'concept-cat') renderConcepts();
 }
 
-function switchTab(idx) {
+// URL の #名前 とタブの対応。並び順は .tab-btn / .tab-panel と揃える
+const TAB_SLUGS = ['roadmap', 'terms', 'tools', 'cases', 'concepts', 'm365', 'security', 'tips', 'ideas'];
+
+function switchTab(idx, opts) {
+  const o = opts || {};
+  const btns = document.querySelectorAll('.tab-btn');
+  if (!(idx >= 0 && idx < btns.length)) return;
   document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
-  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  btns.forEach((b,i) => {
+    b.classList.toggle('active', i===idx);
+    b.setAttribute('aria-selected', i===idx ? 'true' : 'false');
+    b.tabIndex = i===idx ? 0 : -1;
+  });
+  const nav = document.querySelector('.tab-nav');
+  // 横スクロールするタブ列の中で、選んだタブを見える位置へ寄せる（ページ全体は動かさない）
+  const b = btns[idx];
+  nav.scrollLeft = Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2);
+  if (o.init) return;
+  // 長いタブの途中で切り替えると新しいタブの途中から始まる。タブ列の位置まで戻す
+  // タブ列は sticky なので自身の位置は当てにならない。直前のヘッダーの下端を使う
+  const header = document.querySelector('.site-header');
+  const top = header.offsetTop + header.offsetHeight;
+  if (window.scrollY > top) window.scrollTo(0, top);
+  if (!o.fromHash && location.hash !== '#' + TAB_SLUGS[idx]) {
+    history.pushState(null, '', '#' + TAB_SLUGS[idx]);
+  }
+}
+
+function tabIndexFromHash() {
+  return TAB_SLUGS.indexOf(decodeURIComponent(location.hash.slice(1)));
+}
+
+function initTabs() {
+  const btns = [...document.querySelectorAll('.tab-btn')];
+  const panels = document.querySelectorAll('.tab-panel');
+  btns.forEach((b, i) => {
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-controls', 'tab-' + i);
+    panels[i].setAttribute('role', 'tabpanel');
+    panels[i].setAttribute('aria-labelledby', b.id);
+  });
+  // 左右キーでタブ移動（タブ列の標準的なキーボード操作）
+  document.querySelector('.tab-nav').addEventListener('keydown', e => {
+    const cur = btns.indexOf(document.activeElement);
+    if (cur < 0) return;
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (cur + 1) % btns.length;
+    else if (e.key === 'ArrowLeft') next = (cur - 1 + btns.length) % btns.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = btns.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    switchTab(next);
+    btns[next].focus();
+  });
+  const sync = () => { const i = tabIndexFromHash(); switchTab(i >= 0 ? i : 0, { fromHash: true }); };
+  window.addEventListener('hashchange', sync);
+  window.addEventListener('popstate', sync);
+  const first = tabIndexFromHash();
+  switchTab(first >= 0 ? first : 0, { init: true });
+}
+
+// onclick だけを持つ div（カード・アコーディオン）をキーボードでも操作できるようにする。
+// カードは描画のたびに作り直されるので、追加を監視して付け直す
+function initKeyboardAccess() {
+  const SEL = '[onclick]:not(button):not(a):not(input):not(select):not(textarea):not([tabindex])';
+  const apply = () => document.querySelectorAll(SEL).forEach(el => {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+  });
+  apply();
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; apply(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target;
+    if (!(el instanceof HTMLElement) || el.getAttribute('role') !== 'button' || !el.hasAttribute('onclick')) return;
+    e.preventDefault();
+    el.click();
+  });
 }
 
 const IDEA_CAT_EMOJI_DB = {
@@ -2101,7 +2222,7 @@ function renderIdeas() {
   grid.innerHTML = filtered.map(idea => {
     const emoji = IDEA_CAT_EMOJI_DB[idea.category] || '💡';
     const sources = (idea.source_news || []).slice(0, 2).map(s =>
-      `<a href="${s.url}" target="_blank" style="color:var(--color-accent);font-size:0.8rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.title}</a>`
+      `<a href="${s.url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-accent);font-size:0.8rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.title}</a>`
     ).join('');
     return `<div class="card" style="border-top:2px solid #818cf8;position:relative">
   <div style="font-size:0.8rem;color:#818cf8;margin-bottom:8px;font-weight:600">${emoji} ${idea.category || ''}</div>
@@ -2185,8 +2306,8 @@ function renderRoadmap() {
     const actionsHtml = d.actions.map((a, i) => {
       const checked = checks[i];
       return `<li class="${checked ? 'checked' : ''}">
-        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleRoadmapCheck(${d.step},${i},this)">
-        <span>${a}</span>
+        <input type="checkbox" aria-labelledby="rm-${d.step}-${i}" ${checked ? 'checked' : ''} onchange="toggleRoadmapCheck(${d.step},${i},this)">
+        <span id="rm-${d.step}-${i}">${a}</span>
       </li>`;
     }).join('');
     const criteriaHtml = d.criteria ? `
@@ -2334,19 +2455,42 @@ function renderTools() {
 }
 
 // ===== RENDER CASES =====
+// 業界・部門・ツールの選択肢を casesData から作る（件数の多い順）。初回だけ実行する
+let caseFiltersReady = false;
+function initCaseFilters() {
+  if (caseFiltersReady) return;
+  caseFiltersReady = true;
+  [['case-industry', 'industry'], ['case-dept', 'department'], ['case-tool', 'tool']].forEach(([id, key]) => {
+    const sel = document.getElementById(id);
+    const counts = new Map();
+    casesData.forEach(c => { if (c[key]) counts.set(c[key], (counts.get(c[key]) || 0) + 1); });
+    [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja')).forEach(([val, n]) => {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = `${val}（${n}）`;
+      sel.appendChild(opt);
+    });
+  });
+}
+
 function renderCases() {
-  const q = normalizeSearch(document.getElementById('case-search').value);
+  initCaseFilters();
+  const q = normalizeSearch(document.getElementById('case-search').value.trim());
   const industry = document.getElementById('case-industry').value;
+  const dept = document.getElementById('case-dept').value;
   const diff = document.getElementById('case-diff').value;
   const tool = document.getElementById('case-tool').value;
   const grid = document.getElementById('cases-grid');
   const filtered = casesData.filter(c => {
-    const matchQ = !q || normalizeSearch(c.title).includes(q) || normalizeSearch(c.overview).includes(q) || normalizeSearch(c.industry).includes(q);
+    const matchQ = !q || [c.title, c.overview, c.industry, c.department, c.tool, c.use_case_type, c.effect, c.key_point]
+      .some(v => v && normalizeSearch(String(v)).includes(q));
     const matchI = industry === 'all' || c.industry === industry;
+    const matchP = dept === 'all' || c.department === dept;
     const matchD = diff === 'all' || c.difficulty === diff;
     const matchT = tool === 'all' || c.tool === tool;
-    return matchQ && matchI && matchD && matchT;
+    return matchQ && matchI && matchP && matchD && matchT;
   });
+  document.getElementById('cases-count').textContent = `${casesData.length}件中 ${filtered.length}件を表示`;
   if (!filtered.length) { grid.innerHTML = '<div class="empty-state">該当する事例がありません</div>'; return; }
   const typeMap = {'文書生成':'badge-blue','知識検索':'badge-purple','業務自動化':'badge-yellow','コード生成':'badge-orange','データ分析':'badge-green'};
   grid.innerHTML = filtered.map(c => `
@@ -2354,6 +2498,7 @@ function renderCases() {
       <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:var(--sp-2)">${c.title}</h3>
       <div class="case-meta">
         <span class="badge badge-muted">${c.industry}</span>
+        ${c.department ? `<span class="badge badge-muted">${c.department}</span>` : ''}
         <span class="badge ${typeMap[c.use_case_type]||'badge-muted'}">${c.use_case_type}</span>
         ${diffBadge(c.difficulty)}
         ${skillBadge(c.difficulty)}
